@@ -198,18 +198,24 @@ export default function Migration() {
 
       {/* 対応してきたサイトの種類（社名は出さない） */}
       <Reveal className="cases">
-        <h3>{t("mig.cases.title")}</h3>
+        <div className="c-top">
+          <h3>{t("mig.cases.title")}</h3>
+          <p>{t("mig.cases.asof")}</p>
+        </div>
         <ul>
           {MIGRATION_CASES.map((c, i) => (
             <li key={i}>
               <b>{pick(c.name)}</b>
-              <em className="ver">{pick(c.ver)}</em>
+              <em className="ver">
+                <Inline text={pick(c.ver)} />
+              </em>
               <span>
                 <Inline text={pick(c.body)} />
               </span>
             </li>
           ))}
         </ul>
+        <p className="c-scope">{t("mig.cases.scope")}</p>
       </Reveal>
     </Section>
   );

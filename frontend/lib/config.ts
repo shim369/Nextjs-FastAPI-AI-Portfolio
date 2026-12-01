@@ -540,16 +540,19 @@ export const MIGRATION_STEPS: { name: Localized; tool: Localized; me: Localized 
   {
     name: { ja: "取得", en: "Fetch" },
     tool: {
-      ja: "本番から読み取り専用で取得し、取得した時の状態を記録",
-      en: "Pulls the site from production read-only and records its state at that moment",
+      ja: "本番から読み取り専用で取得し、取得した時の状態を記録。画面の確認に使う CSS・画像もあわせて取る",
+      en: "Pulls the site from production read-only and records its state, along with the CSS and images needed to check rendering",
     },
-    me: { ja: "対象の範囲と、移行先の環境を確認する", en: "Confirm the scope and the target environment" },
+    me: {
+      ja: "対象の範囲と、移行先の環境（サブドメインの公開フォルダなど）を確認する",
+      en: "Confirm the scope and the target environment, including folders published under subdomains",
+    },
   },
   {
     name: { ja: "診断", en: "Diagnose" },
     tool: {
-      ja: "CMS・ライブラリの版の一覧と、静的解析で非互換の箇所を洗い出す",
-      en: "Lists CMS and library versions, and finds incompatible code with static analysis",
+      ja: "CMS・ライブラリの版の一覧、静的解析、検証用 DB の準備までを、人の判断が要る所まで一括で流す",
+      en: "Runs everything up to the first human decision in one go: CMS and library versions, static analysis and a staging database",
     },
     me: {
       ja: "本体・プラグインを最新へ上げるか、直すか、止めるかを決める",
@@ -559,21 +562,24 @@ export const MIGRATION_STEPS: { name: Localized; tool: Localized; me: Localized 
   {
     name: { ja: "実機確認", en: "Run" },
     tool: {
-      ja: "PHP 8.4 の Docker でページを開き、エラーと表示を記録。フォーム送信・管理画面・cron も",
-      en: "Opens pages in PHP 8.4 on Docker and records errors and rendering, including forms, the admin screens and cron",
+      ja: "PHP 8.4 の Docker で全ページを並行して開き、エラーと表示を記録。フォーム送信・購入やログイン後の画面・メール・cron・管理画面も",
+      en: "Opens every page in parallel on PHP 8.4 in Docker and records errors and rendering, including forms, checkout and logged-in flows, mail, cron and the admin screens",
     },
     me: { ja: "エラーの原因を読み、直す順番を決める", en: "Read the causes of the errors and decide the order of fixes" },
   },
   {
     name: { ja: "修正", en: "Fix" },
-    tool: { ja: "機械的に直せる書き方はツールでまとめて直す", en: "Fixes mechanical patterns in bulk" },
+    tool: {
+      ja: "WordPress の最新化、ライブラリの置き換え、CMS の版上げでの独自改修の取り込み（3者マージ）",
+      en: "Updates WordPress, swaps in official library releases, and carries customizations over to new CMS versions with a three-way merge",
+    },
     me: { ja: "残った箇所を Claude Code と対話しながら直す", en: "Fix what remains, working through it with Claude Code" },
   },
   {
     name: { ja: "比較", en: "Compare" },
     tool: {
-      ja: "直す前と後のページを比べ、表示の変化を一覧にする",
-      en: "Compares pages before and after the fixes and lists every visual change",
+      ja: "直す前と後のページを比べ、表示の変化と、エラーにならない壊れ方を一覧にする",
+      en: "Compares pages before and after the fixes, listing visual changes and breakage that raises no error",
     },
     me: {
       ja: "崩れた箇所を見て、版を戻すか直すかを判断する",
@@ -583,12 +589,12 @@ export const MIGRATION_STEPS: { name: Localized; tool: Localized; me: Localized 
   {
     name: { ja: "納品", en: "Deliver" },
     tool: {
-      ja: "変えたファイルをまとめ、本番から変わっていないかを照合",
-      en: "Packages the changed files and checks production has not changed in the meantime",
+      ja: "変えたファイルをまとめて本番と照合し、順番つきの反映手順と、書式を検査した診断レポートの下書きを作る",
+      en: "Packages the changed files, checks them against production, and drafts ordered deployment steps and a format-checked diagnostic report",
     },
     me: {
-      ja: "お客様向け・技術者向けの診断レポートと、反映の手順を書く",
-      en: "Write diagnostic reports for the client and for engineers, plus the deployment steps",
+      ja: "下書きを読み直し、お客様が判断できるレポートと手順に仕上げる",
+      en: "Revise the drafts into a report and steps the client can act on",
     },
   },
 ];
@@ -596,7 +602,7 @@ export const MIGRATION_STEPS: { name: Localized; tool: Localized; me: Localized 
 // 支援ツール（非公開）の数字と、使っている技術
 export const MIGRATION_TOOL = {
   stats: [
-    { label: { ja: "テスト", en: "Tests" }, value: "584", unit: { ja: "件", en: "" } },
+    { label: { ja: "テスト", en: "Tests" }, value: "605", unit: { ja: "件", en: "" } },
     { label: { ja: "移行先の PHP", en: "Target PHP" }, value: "8.4" },
     { label: { ja: "検証用の MariaDB", en: "MariaDB for testing" }, value: "10.11" },
   ] as { label: Localized; value: string; unit?: Localized }[],
@@ -629,15 +635,22 @@ export const MIGRATION_RULES: { title: Localized; body: Localized }[] = [
   {
     title: { ja: "判断できる形で伝える", en: "Report in a form clients can decide on" },
     body: {
-      ja: "レポートでは、プラグインやライブラリを1つずつ「更新」「停止」に分け、ファイル数と工数の目安を添えます。反映は、FTP と管理画面だけで行える手順書にまとめます。",
-      en: "Reports sort each plugin and library into update or disable, with file counts and effort estimates. Deployment steps need nothing more than FTP and the admin screens.",
+      ja: "レポートでは、プラグインやライブラリを1つずつ「更新」「停止」に分け、ファイル数と工数の目安を添えます。診断だけで終わる場合も、更新・移行・作り直しの判断材料を出します。",
+      en: "Reports sort each plugin and library into update or disable, with file counts and effort estimates. Even when the work ends at diagnosis, the report gives what is needed to choose between updating, migrating and rebuilding.",
+    },
+  },
+  {
+    title: { ja: "FTP と管理画面だけで反映できる形に", en: "Deployable with just FTP and the admin screens" },
+    body: {
+      ja: "反映の順番を手順書にまとめ、管理画面から更新できるものは納品物から外します。フォルダごと入れ替えるときは、変更の無いファイルも漏れなく入れます。",
+      en: "Deployment order goes into a written procedure, and anything the admin screens can update is left out of the delivery. When whole folders are replaced, unchanged files are included too.",
     },
   },
   {
     title: { ja: "メールは、届くところまで確かめる", en: "Check mail all the way to the inbox" },
     body: {
-      ja: "フォームは送信できるかだけでなく、件名の文字化けや迷惑メールの判定まで、受信したメールで確かめます。",
-      en: "Forms are checked beyond a successful submit: received mail is checked for garbled subjects and spam flags.",
+      ja: "フォームは送信できるかだけでなく、件名の文字化け・二重エンコード・送信元のヘッダー・迷惑メールの判定まで、受信したメールで確かめます。",
+      en: "Forms are checked beyond a successful submit: received mail is checked for garbled or double-encoded subjects, sender headers and spam flags.",
     },
   },
 ];
@@ -645,51 +658,51 @@ export const MIGRATION_RULES: { title: Localized; body: Localized }[] = [
 // 対応してきたサイトの種類（社名・URL は出さない）
 export const MIGRATION_CASES: { name: Localized; ver: Localized; body: Localized }[] = [
   {
-    name: { ja: "本体が古い WordPress", en: "WordPress on a very old core" },
-    ver: { ja: "WordPress 3.1〜4.9 → 7.1", en: "WordPress 3.1–4.9 → 7.1" },
+    name: { ja: "WordPress", en: "WordPress" },
+    ver: { ja: "本体 3.1〜6.8 → 6.9〜7.1", en: "Core 3.1–6.8 → 6.9–7.1" },
     body: {
-      ja: "配布の終わったプラグインは直接修正",
-      en: "Discontinued plugins fixed by hand",
+      ja: "本体とプラグインを最新へ上げ、テーマと配布の終わったプラグインを修正。管理画面に入れない古い本体は、PHP 7.4 に下げて DB を更新し、FTP で段階的に差し替え",
+      en: "Core and plugins updated first, then themes and discontinued plugins fixed. Very old cores that lock out the admin were upgraded in stages over FTP, with the database migrated on PHP 7.4",
     },
   },
   {
-    name: { ja: "WordPress のメールとフォーム", en: "WordPress mail and forms" },
-    ver: { ja: "MW WP Form / Contact Form 7 ほか", en: "MW WP Form, Contact Form 7 and others" },
+    name: { ja: "独自の PHP", en: "Custom PHP" },
+    ver: { ja: "CMS・フォーム・管理画面", en: "CMSs, forms and admin screens" },
     body: {
-      ja: "件名の文字化け・二重エンコードを修正",
-      en: "Fixed garbled and double-encoded subjects",
-    },
-  },
-  {
-    name: { ja: "WordPress と同居する検索アプリ", en: "A search app beside WordPress" },
-    ver: { ja: "Smarty 3.1 → 4.5", en: "Smarty 3.1 → 4.5" },
-    body: {
-      ja: "呼び出し側のコードも合わせて修正",
-      en: "Calling code updated to match",
-    },
-  },
-  {
-    name: { ja: "EC-CUBE 2 系", en: "EC-CUBE 2" },
-    ver: { ja: "EC-CUBE 2.13 → 2.25", en: "EC-CUBE 2.13 → 2.25" },
-    body: {
-      ja: "独自の改修を残したまま更新",
-      en: "Upgraded with the customizations kept",
+      ja: "`ereg`・`split`・`each` などを置き換え、同梱の Smarty を 4.5、PHPMailer を 6.12 へ。受信したメールで文字化けまで確認",
+      en: "Replaced `ereg`, `split`, `each` and more, and moved bundled Smarty to 4.5 and PHPMailer to 6.12. Checked received mail for garbled text",
     },
   },
   {
     name: { ja: "Movable Type", en: "Movable Type" },
-    ver: { ja: "MT 5.2 / 7.9", en: "MT 5.2 / 7.9" },
+    ver: { ja: "MT 5.1 / 5.2 / 7.9", en: "MT 5.1 / 5.2 / 7.9" },
     body: {
-      ja: "新しい DB で入れなくなった管理画面を復旧",
-      en: "Restored admin logins broken by the new database",
+      ja: "新しい DB で入れなくなった管理画面を復旧。新しい Perl で止まる箇所を切り分け、更新か作り直しを提案",
+      en: "Restored admin logins the new database refused. Traced what breaks on newer Perl and proposed an upgrade or a rebuild",
     },
   },
   {
-    name: { ja: "独自の PHP CMS", en: "A custom PHP CMS" },
-    ver: { ja: "PHP 5 系の書き方 → 8.4", en: "PHP 5-era code → 8.4" },
+    name: { ja: "Perl CGI のフォーム", en: "Perl CGI forms" },
+    ver: { ja: "`jcode.pl`・`CGI.pm`", en: "`jcode.pl`, `CGI.pm`" },
     body: {
-      ja: "`mysql_*` など PHP 8.4 で動かない書き方を修正",
-      en: "Fixed `mysql_*` and other code PHP 8.4 rejects",
+      ja: "共通のライブラリの1か所を直して、カート・お問い合わせなど複数のフォームをまとめて復旧",
+      en: "One fix in a shared library brought back several forms at once, from carts to contact forms",
+    },
+  },
+  {
+    name: { ja: "EC-CUBE", en: "EC-CUBE" },
+    ver: { ja: "EC-CUBE 2.13 → 2.25", en: "EC-CUBE 2.13 → 2.25" },
+    body: {
+      ja: "ISBN の表示・検索、ページ送りのエスケープ、店舗宛てメールの迷惑メール判定に対応し、本番反映まで",
+      en: "Handled ISBN display and search, pagination escaping and spam flags on shop mail, through to production",
+    },
+  },
+  {
+    name: { ja: "MODX Evolution", en: "MODX Evolution" },
+    ver: { ja: "1.0.25J → 1.2.4J", en: "1.0.25J → 1.2.4J" },
+    body: {
+      ja: "DB の中にあるスニペット・プラグインまで直し、公開ページを旧環境と比べて確認。フォルダを消してから上げる反映の手順も用意",
+      en: "Fixed snippets and plugins stored in the database and compared public pages with the old site. Wrote deployment steps for replacing whole folders",
     },
   },
 ];

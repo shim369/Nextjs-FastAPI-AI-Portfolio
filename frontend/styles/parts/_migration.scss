@@ -419,10 +419,32 @@
     .cases {
       margin-top: clamp(64px, 7vw, 96px);
 
+      .c-top {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 4px 16px;
+        margin-bottom: 14px;
+
+        p {
+          margin: 0;
+          font: 400 12px/1 var(--go);
+          color: #6b6a64;
+        }
+      }
+
       h3 {
-        margin: 0 0 14px;
+        margin: 0;
         font: 700 15px/1.5 var(--min);
         letter-spacing: .06em;
+      }
+
+      .c-scope {
+        margin: 14px 0 0;
+        font-size: 13px;
+        line-height: 1.85;
+        color: #3f3e3a;
       }
 
       ul {
